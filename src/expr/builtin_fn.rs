@@ -1,6 +1,5 @@
 use crate::*;
 
-
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 pub enum ExprBuiltinFn
 {
@@ -16,247 +15,76 @@ pub enum ExprBuiltinFn
     Strlen,
 }
 
-
 pub fn resolve_builtin_fn(
     name: &str,
     opts: &asm::AssemblyOptions)
     -> Option<ExprBuiltinFn>
-{
-    match name
-    {
-        "$assert" => Some(ExprBuiltinFn::Assert),
-        "$sizeof" => Some(ExprBuiltinFn::Sizeof),
-        "$le" => Some(ExprBuiltinFn::Le),
-        "$ascii" => Some(ExprBuiltinFn::Ascii),
-        "$utf8" => Some(ExprBuiltinFn::Utf8),
-        "$utf16be" => Some(ExprBuiltinFn::Utf16be),
-        "$utf16le" => Some(ExprBuiltinFn::Utf16le),
-        "$utf32be" => Some(ExprBuiltinFn::Utf32be),
-        "$utf32le" => Some(ExprBuiltinFn::Utf32le),
-        "$strlen" => Some(ExprBuiltinFn::Strlen),
-        _ => {
-            if opts.use_legacy_behavior
-            {
-                match name
-                {
-                    "assert" => Some(ExprBuiltinFn::Assert),
-                    "sizeof" => Some(ExprBuiltinFn::Sizeof),
-                    "le" => Some(ExprBuiltinFn::Le),
-                    "ascii" => Some(ExprBuiltinFn::Ascii),
-                    "utf8" => Some(ExprBuiltinFn::Utf8),
-                    "utf16be" => Some(ExprBuiltinFn::Utf16be),
-                    "utf16le" => Some(ExprBuiltinFn::Utf16le),
-                    "utf32be" => Some(ExprBuiltinFn::Utf32be),
-                    "utf32le" => Some(ExprBuiltinFn::Utf32le),
-                    "strlen" => Some(ExprBuiltinFn::Strlen),
-                    _ => None,
-                }
-            }
-            else {
-                None
-            }
-        }
-    }
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn get_builtin_fn_eval(
     builtin_fn: ExprBuiltinFn)
     -> fn(&mut expr::EvalFunctionQuery) -> Result<expr::Value, ()>
-{
-    match builtin_fn
-    {
-        ExprBuiltinFn::Assert => eval_builtin_assert,
-        ExprBuiltinFn::Sizeof => eval_builtin_sizeof,
-        ExprBuiltinFn::Le => eval_builtin_le,
-        ExprBuiltinFn::Ascii => eval_builtin_ascii,
-        ExprBuiltinFn::Utf8 => eval_builtin_utf8,
-        ExprBuiltinFn::Utf16be => eval_builtin_utf16be,
-        ExprBuiltinFn::Utf16le => eval_builtin_utf16le,
-        ExprBuiltinFn::Utf32be => eval_builtin_utf32be,
-        ExprBuiltinFn::Utf32le => eval_builtin_utf32le,
-        ExprBuiltinFn::Strlen => eval_builtin_strlen,
-    }
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn get_builtin_fn_size_guess(
     builtin_fn: ExprBuiltinFn,
     provider: &expr::StaticallyKnownProvider,
     args: &Vec<expr::Expr>)
     -> Option<usize>
-{
-    match builtin_fn
-    {
-        ExprBuiltinFn::Le => args[0].size_guess(provider),
-        _ => return None,
-    }
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_assert(
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    query.ensure_min_max_arg_number(1, 2)?;
-
-    let condition = query.args[0]
-        .value
-        .expect_bool(
-            query.report,
-            query.args[0].span)?;
-
-    if !condition
-    {
-        let msg = {
-            if query.args.len() == 2
-            {
-                diagn::Message::error_span(
-                    format!(
-                        "assertion failed: {}",
-                        query.args[1]
-                            .value
-                            .expect_string(query.report, query.args[1].span)?),
-                    query.span)
-            }
-            else {
-                diagn::Message::error_span("assertion failed", query.span)
-            }
-        };
-        
-        return Ok(expr::Value::FailedConstraint(
-                expr::ValueMetadata::new(),
-                query.report.wrap_in_parents_capped(msg))
-            .statically_known()
-            .derived_from(&query.args[0].value));
-    }
-
-    Ok(expr::Value::make_void()
-        .statically_known()
-        .derived_from(&query.args[0].value))
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_sizeof(
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    query.ensure_arg_number(1)?;
-
-    let (_bigint, size) = query.args[0].value.expect_sized_integerlike(
-        query.report,
-        query.args[0].span)?;
-    
-    Ok(expr::Value::make_integer(size)
-        .statically_known()
-        .derived_from(&query.args[0].value))
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_le(
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    query.ensure_arg_number(1)?;
-
-    let bigint = query.args[0].value.expect_sized_bigint(
-        query.report,
-        query.args[0].span)?;
-    
-    if bigint.size.unwrap() % 8 != 0
-    {
-        query.report.push_parent(
-            "argument to `le` must have a size multiple of 8",
-            query.args[0].span);
-
-        query.report.note(format!(
-            "got size {}",
-            bigint.size.unwrap()));
-
-        query.report.pop_parent();
-        
-        return Err(());
-    }
-
-    Ok(expr::Value::make_integer(bigint.convert_le())
-        .statically_known()
-        .derived_from(&query.args[0].value))
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_string_encoding(
     encoding: &str,
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    query.ensure_arg_number(1)?;
-
-    query.args[0].value.convert_string_encoding(
-        query.report,
-        query.args[0].span,
-        encoding)
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_ascii(
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    eval_builtin_string_encoding("ascii", query)
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_utf8(
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    eval_builtin_string_encoding("utf8", query)
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_utf16be(
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    eval_builtin_string_encoding("utf16be", query)
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_utf16le(
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    eval_builtin_string_encoding("utf16le", query)
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_utf32be(
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    eval_builtin_string_encoding("utf32be", query)
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_utf32le(
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    eval_builtin_string_encoding("utf32le", query)
-}
-
+{ panic!("STUB: not implemented") }
 
 pub fn eval_builtin_strlen(
     query: &mut expr::EvalFunctionQuery)
     -> Result<expr::Value, ()>
-{
-    query.ensure_arg_number(1)?;
-
-    let s = query.args[0].value.expect_string(
-        query.report,
-        query.args[0].span)?;
-
-    Ok(expr::Value::make_integer(s.len())
-        .statically_known()
-        .derived_from(&query.args[0].value))
-}
+{ panic!("STUB: not implemented") }

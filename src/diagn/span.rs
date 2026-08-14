@@ -1,16 +1,12 @@
 use crate::*;
 
-
 #[derive(Copy, Clone, Hash, Eq)]
 pub struct Span
 {
 	pub file_handle: util::FileServerHandle,
 
-	/// Represents byte indices into the file contents
-	/// (as opposed to UTF-8 char boundaries).
 	location: (usize, usize),
 }
-
 
 impl Span
 {
@@ -19,140 +15,35 @@ impl Span
 		start: usize,
 		end: usize)
 		-> Span
-	{
-		Span {
-			file_handle,
-			location: (start, end)
-		}
-	}
-	
+	{ panic!("STUB: not implemented") }
 	
 	pub fn new_dummy() -> Span
-	{
-		Span {
-			file_handle: 0,
-			location: (usize::MAX, usize::MAX),
-		}
-	}
-
+	{ panic!("STUB: not implemented") }
 
 	pub fn location(&self) -> Option<(usize, usize)>
-	{
-		if self.location.0 == usize::MAX
-		{
-			return None;
-		}
-
-		Some(self.location)
-	}
-
+	{ panic!("STUB: not implemented") }
 
 	pub fn length(&self) -> usize
-	{
-		if self.location.0 == usize::MAX
-		{
-			return 0;
-		}
-
-		self.location.1 - self.location.0
-	}
-	
+	{ panic!("STUB: not implemented") }
 	
 	pub fn before(&self) -> Span
-	{
-		if self.location.0 == usize::MAX
-		{
-			*self
-		}
-		
-		else
-		{
-			let start = self.location.0;
-			
-			Span {
-				file_handle: self.file_handle,
-				location: (start, start),
-			}
-		}
-	}
-	
+	{ panic!("STUB: not implemented") }
 	
 	pub fn after(&self) -> Span
-	{
-		if self.location.0 == usize::MAX
-		{
-			*self
-		}
-		
-		else
-		{
-			let end = self.location.1;
-			
-			Span {
-				file_handle: self.file_handle,
-				location: (end, end),
-			}
-		}
-	}
-	
+	{ panic!("STUB: not implemented") }
 	
 	pub fn join(&self, other: Span) -> Span
-	{
-		match (self.location, other.location)
-		{
-			(_, (usize::MAX, _)) => *self,
-			((usize::MAX, _), _) => other,
-			(self_loc, other_loc) =>
-			{
-				assert!(
-					self.file_handle == other.file_handle,
-					"joining spans from different files");
-
-				let start = std::cmp::min(
-					self_loc.0,
-					other_loc.0);
-
-				let end = std::cmp::max(
-					self_loc.1,
-					other_loc.1);
-				
-				Span {
-					file_handle: self.file_handle,
-					location: (start, end),
-				}
-			}
-		}
-	}
+	{ panic!("STUB: not implemented") }
 }
-
 
 impl PartialEq for Span
 {
 	fn eq(&self, other: &diagn::Span) -> bool
-	{
-		self.file_handle == other.file_handle &&
-			self.location == other.location
-	}
+	{ panic!("STUB: not implemented") }
 }
-
 
 impl std::fmt::Debug for Span
 {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result
-    {
-        f.write_str("Span(")?;
-		write!(f, "file#{:?}", &self.file_handle)?;
-
-		if self.location.0 != usize::MAX
-		{
-			f.write_str("[")?;
-			<usize as std::fmt::Debug>::fmt(&self.location.0, f)?;
-			f.write_str("..")?;
-			<usize as std::fmt::Debug>::fmt(&self.location.1, f)?;
-			f.write_str("]")?;
-		}
-
-        f.write_str(")")?;
-        Ok(())
-    }
+    { panic!("STUB: not implemented") }
 }

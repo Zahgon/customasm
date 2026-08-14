@@ -53,6 +53,5 @@ pub use self::builtin_fn::{
     get_builtin_fn_size_guess,
 };
 
-
 pub const PARSE_RECURSION_DEPTH_MAX: usize = 25;
 pub const EVAL_RECURSION_DEPTH_MAX: usize = 25;

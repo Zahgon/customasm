@@ -1,6 +1,5 @@
 use crate::*;
 
-
 pub fn resolve_assert(
     report: &mut diagn::Report,
     opts: &asm::AssemblyOptions,
@@ -10,31 +9,4 @@ pub fn resolve_assert(
     defs: &mut asm::ItemDefs,
     ctx: &asm::ResolverContext)
     -> Result<asm::ResolutionState, ()>
-{
-    if !ctx.is_last_iteration {
-        return Ok(asm::ResolutionState::Unresolved);
-    }
-    
-    let value = asm::resolver::eval(
-        report,
-        fileserver,
-        opts,
-        decls,
-        defs,
-        ctx,
-        &mut expr::EvalContext::new(opts),
-        &ast_assert.condition_expr)?;
-
-    let satisfied = value.expect_bool(
-        report,
-        ast_assert.condition_expr.span())?;
-
-    if !satisfied
-    {
-        report.error_span(
-            "assertion failed",
-            ast_assert.condition_expr.span());
-    }
-    
-    Ok(asm::ResolutionState::Resolved)
-}
+{ panic!("STUB: not implemented") }
